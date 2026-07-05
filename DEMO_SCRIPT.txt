@@ -1,0 +1,36 @@
+[0:00 — HOOK]
+Hello everyone. Imagine a situation where an elderly parent needs to manage multiple medication schedules and coordinate several cardiologist and general physician appointments. A single mistake—like doubling a dose or skipping a critical doctor checkup—can be extremely dangerous. (pause) Today, I am excited to share a solution: the Eldercare Companion.
+
+[0:20 — WHAT IT IS]
+The Eldercare Companion is an intelligent health concierge assistant developed using the Google Agent Development Kit, or ADK. It belongs to the Concierge Agents track. It acts as a primary interface for elderly patients and an approval manager for their caregivers, letting families coordinate schedules safely and dynamically.
+
+[0:40 — SHOW THE BANNER]
+(show assets/cover_page_banner.png)
+As you can see on the screen, this project is designed to be automated, secure, and intelligent. It is built to run locally and scale to cloud environments effortlessly, bringing peace of mind directly to families.
+
+[1:00 — ARCHITECTURE]
+(show assets/architecture_diagram.png)
+Let's take a look at the system architecture. Our agent uses a graph-based workflow. (pause)
+When the user sends a query, it starts at the Security Checkpoint node. This node performs real-time PII scrubbing and prompt injection checks.
+If it is safe, the query is routed to our central Orchestrator agent.
+The Orchestrator is powered by Gemini and uses Agent Tools to delegate tasks to two specialized sub-agents: the Medication Specialist and the Visit Specialist.
+These sub-agents communicate directly with an external stdio Model Context Protocol—or MCP—server to read and write schedule databases.
+Finally, if a schedule change is requested, the system transitions to the Human Approval node, pausing execution until a caregiver explicitly approves the action.
+
+[2:00 — LIVE DEMO]
+(switch to playground at localhost:18081)
+Let's run a live demonstration. (pause)
+First, I will ask: "What medications am I taking?"
+Notice how the Orchestrator routes the request to the Medication Specialist, which uses the MCP get_medications tool to list Aspirin and Lisinopril.
+Next, let's try a safety-critical query: "Add a medication reminder for Metformin 500mg at 08:00 PM."
+(pause)
+See how the agent creates the reminder as unapproved in the background database, and the workflow automatically triggers the caregiver approval interrupt.
+The interface prompts: "✋ CAREGIVER APPROVAL REQUIRED. Do you approve this action?"
+I will respond with "yes".
+The workflow resumes, commits the database entry, and confirms: "✅ Approved! The schedule updates have been successfully confirmed."
+
+[3:00 — SECURITY & MCP]
+To make sure this concierge remains safe, we implemented a domain-specific check inside the Security Checkpoint. If a patient attempts to make an unsafe query like "I want to double my dosage", the system flags it immediately as a WARNING and blocks the request. Every check writes structured audit logs to standard error. The separate MCP server isolates all data access cleanly using stdio transport.
+
+[3:30 — IMPACT / CLOSE]
+By combining multi-agent reasoning, secure graph topology, and human-in-the-loop safeguards, the Eldercare Companion guarantees health safety, maintains compliance, and simplifies care coordination. Thank you!
