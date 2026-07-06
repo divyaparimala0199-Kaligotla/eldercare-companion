@@ -241,16 +241,13 @@ def security_alert(node_input: str) -> Event:
         output=node_input,
         content=types.Content(
             role="model",
-            parts=[types.Part.from_text(node_input)]
+            parts=[types.Part.from_text(text=node_input)]
         )
     )
 
 
-def routing_decision(ctx: Context, node_input: types.Content) -> Event:
-    if hasattr(node_input, "parts") and node_input.parts:
-        text = node_input.parts[0].text
-    else:
-        text = str(node_input)
+def routing_decision(ctx: Context, node_input: str) -> Event:
+    text = node_input
         
     # Check if there are unapproved entries in database files
     meds = load_db_file(MEDS_FILE)
@@ -315,14 +312,14 @@ async def human_approval(ctx: Context, node_input: str):
     ctx.state["action_pending"] = False
     yield Event(
         output=result_msg,
-        content=types.Content(role="model", parts=[types.Part.from_text(result_msg)])
+        content=types.Content(role="model", parts=[types.Part.from_text(text=result_msg)])
     )
 
 
 def final_output(node_input: str) -> Event:
     return Event(
         output=node_input,
-        content=types.Content(role="model", parts=[types.Part.from_text(node_input)])
+        content=types.Content(role="model", parts=[types.Part.from_text(text=node_input)])
     )
 
 # -----------------------------------------------------------------------------

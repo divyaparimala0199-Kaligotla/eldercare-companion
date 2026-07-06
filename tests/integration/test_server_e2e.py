@@ -238,6 +238,10 @@ def test_collect_feedback(server_fixture: subprocess.Popen[str]) -> None:
     assert response.status_code == 200
 
 
+@pytest.mark.skipif(
+    os.getenv("GOOGLE_GENAI_USE_VERTEXAI", "False").lower() in ("false", "0", ""),
+    reason="Reasoning engine adapter requires Vertex AI to be enabled."
+)
 def test_reasoning_engine_stream(server_fixture: subprocess.Popen[str]) -> None:
     """The reasoning_engine adapter (/api/stream_reasoning_engine) runs the agent.
 
